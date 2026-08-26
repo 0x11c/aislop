@@ -1,0 +1,1 @@
+its like a uhhh autofarm i sit on eggs and stuff well laydown on eggs so it goes faster and uhhh i place the nest inside a cave so that uhhhh i can stay safe and then the disaster that stops what im doing i tp out when that happens the earthquake thing. uhhhhh i think thats it. its really only for me so if u find this good luck ig
