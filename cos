@@ -19,21 +19,16 @@ end
 
 local Config = {
     Diet = getGlobal("Diet", "Carnivore"),      
-    TriggerHunger = 30,      
+    TriggerHunger = 45,      
     GrassWaypoint = CFrame.new(-1488.53, 400.68, -1257.01),
     EarthquakeSafeSpot = CFrame.new(96.58, 358.45, -2119.12),
-    DisasterTrigger = "EARTHQUAKE", -- CHANGE BACK TO "EARTHQUAKE" LATER
+    DisasterTrigger = "CLEAR SKIES", -- CHANGE BACK TO "EARTHQUAKE" LATER
     WebhookURL = getGlobal("WebhookURL", "") 
 }
 ---------------------------------------------------------
 
 local earthquakeActive = false
 local lastLog = ""
-
-local eggNotified = {
-    ["1"] = false, ["2"] = false, ["3"] = false, 
-    ["4"] = false, ["5"] = false, ["6"] = false
-}
 
 -- SMART DEBUGGER 
 local function setDebug(action, details)
@@ -73,48 +68,47 @@ local function getNestFolder()
 end
 
 -- 2. DISCORD WEBHOOK LOGIC
-local function pingDiscord(eggId)
+local function pingDiscord(messageContent)
     if Config.WebhookURL == "" then return end
     
     local http_req = request or http_request or (syn and syn.request)
     if http_req then
-        local data = {
-            content = "🥚 **Egg " .. tostring(eggId) .. "** is ready to be claimed! (99%+)"
-        }
-        
         pcall(function()
             http_req({
                 Url = Config.WebhookURL,
                 Method = "POST",
                 Headers = {["Content-Type"] = "application/json"},
-                Body = HttpService:JSONEncode(data)
+                Body = HttpService:JSONEncode({
+                    content = messageContent
+                })
             })
         end)
     end
 end
 
--- 3. EGG TRACKER LOGIC (Attribute based)
+-- 3. EGG TRACKER LOGIC (All 6 Eggs Only)
+local allEggsNotified = false
+
 local function checkEggs()
     local nestFolder = getNestFolder()
     if not nestFolder then return end
     
+    local allReady = true
+    
     for i = 1, 6 do
-        local id = tostring(i)
-        local pct = nestFolder:GetAttribute(id)
-        
-        if type(pct) == "number" then
-            if pct >= 99 then
-                if not eggNotified[id] then
-                    eggNotified[id] = true
-                    setDebug("EGG READY", "Egg " .. id .. " reached " .. math.floor(pct) .. "%. Sending Webhook.")
-                    pingDiscord(id)
-                end
-            elseif pct < 50 then
-                eggNotified[id] = false
-            end
-        else
-            eggNotified[id] = false
+        local pct = nestFolder:GetAttribute(tostring(i))
+        if type(pct) ~= "number" or pct < 99 then
+            allReady = false
+            break
         end
+    end
+    
+    if allReady and not allEggsNotified then
+        allEggsNotified = true
+        setDebug("EGGS READY", "All 6 eggs reached 99%+. Sending Webhook.")
+        pingDiscord("🎉 **ALL 6 EGGS ARE READY!** You can start nesting others now.")
+    elseif not allReady and allEggsNotified then
+        allEggsNotified = false
     end
 end
 
@@ -321,8 +315,6 @@ end)
 
 -- 7. INDEPENDENT AUTO-DRINKER LOOP
 task.spawn(function()
-    local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
     local DrinkRemote = ReplicatedStorage
         :WaitForChild("Remotes")
         :WaitForChild("DrinkRemote")
