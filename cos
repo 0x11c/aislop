@@ -22,7 +22,7 @@ local Config = {
     TriggerHunger = 45,      
     GrassWaypoint = CFrame.new(-1488.53, 400.68, -1257.01),
     EarthquakeSafeSpot = CFrame.new(96.58, 358.45, -2119.12),
-    DisasterTrigger = "CLEAR SKIES", -- CHANGE BACK TO "EARTHQUAKE" LATER
+    DisasterTrigger = "EARTHQUAKE", -- CHANGE BACK TO "EARTHQUAKE" LATER
     WebhookURL = getGlobal("WebhookURL", "") 
 }
 ---------------------------------------------------------
